@@ -5,6 +5,8 @@
 /// This file is distributed under the BSD 2-Clause License.
 /// See LICENSE.md for details.
 
+#include <algorithm>
+
 #include <hif/hif.hpp>
 
 #include "hif2verilog/PostRefineMethods.hpp"
@@ -36,6 +38,72 @@ auto bitwidthOf(Value *value, semantics::ILanguageSemantics *sem) -> unsigned lo
 {
     Type *type = semantics::getSemanticType(value, sem);
     return type != nullptr ? semantics::typeGetSpanBitwidth(type, sem) : 0;
+}
+
+/// @brief Whether the low bits of @p op do not depend on the bits above them.
+auto isLowBitsClosed(Operator op) -> bool
+{
+    return op == op_plus || op == op_minus || op == op_mult || op == op_bor || op == op_band || op == op_bxor;
+}
+
+/// @brief The widest operand or target that Verilog sizes @p o against, by
+/// walking up through the operators that share one width. Returns 0 when the
+/// walk reaches something that is not one of them.
+auto contextWidth(Object *o, semantics::ILanguageSemantics *sem) -> unsigned long long
+{
+    unsigned long long width = 0;
+    for (Object *child = o; child->getParent() != nullptr; child = child->getParent()) {
+        Object *parent = child->getParent();
+        if (auto *assign = dynamic_cast<Assign *>(parent)) {
+            if (assign->getRightHandSide() != child) {
+                return 0;
+            }
+            return std::max(width, bitwidthOf(assign->getLeftHandSide(), sem));
+        }
+        auto *expression = dynamic_cast<Expression *>(parent);
+        if (expression == nullptr || !isLowBitsClosed(expression->getOperator()) ||
+            expression->getValue2() == nullptr) {
+            return 0;
+        }
+        Value *other = expression->getValue1() == child ? expression->getValue2() : expression->getValue1();
+        const unsigned long long otherWidth = bitwidthOf(other, sem);
+        if (otherWidth == 0) {
+            return 0;
+        }
+        width = std::max(width, otherWidth);
+    }
+    return 0;
+}
+
+/// @brief Drops `Cast(narrow, Expression)` when the expression is one whose low
+/// bits ignore the bits above them and the context is no wider than the cast.
+auto dropNarrowingOfSum(System *o, semantics::ILanguageSemantics *sem) -> bool
+{
+    HifTypedQuery<Cast> query;
+    std::list<Cast *> casts;
+    search(casts, o, query);
+    for (auto *narrow : casts) {
+        auto *expression = dynamic_cast<Expression *>(narrow->getValue());
+        if (expression == nullptr || !isLowBitsClosed(expression->getOperator()) ||
+            expression->getValue2() == nullptr || narrow->getType() == nullptr) {
+            continue;
+        }
+        const unsigned long long target = semantics::typeGetSpanBitwidth(narrow->getType(), sem);
+        const unsigned long long source = bitwidthOf(expression, sem);
+        if (target == 0 || source <= target) {
+            continue;
+        }
+        const unsigned long long context = contextWidth(narrow, sem);
+        if (context == 0 || context > target) {
+            continue;
+        }
+        narrow->setValue(nullptr);
+        narrow->replace(expression);
+        delete narrow;
+        semantics::resetTypes(expression);
+        return true;
+    }
+    return false;
 }
 
 /// @brief Rewrites one `Cast(narrow, Shift(Cast(wide, X), n))` and returns
@@ -88,6 +156,6 @@ auto rewriteOne(System *o, semantics::ILanguageSemantics *sem) -> bool
 
 void removeShiftExtensions(hif::System *o, hif::semantics::ILanguageSemantics *sem)
 {
-    while (rewriteOne(o, sem)) {
+    while (rewriteOne(o, sem) || dropNarrowingOfSum(o, sem)) {
     }
 }

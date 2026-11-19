@@ -5,7 +5,8 @@
 // back, and a part-select of a parenthesised expression is not Verilog. Every
 // shape that reached that printer path is here - an operand of an addition,
 // of a negation, of a conditional, an element of a concatenation, and a shift
-// by a count that is not a constant.
+// by a count that is not a constant, and two shifts and an unsigned operand
+// in one sum, whose narrowing lands on the sum.
 //
 // The assertions are on the emitted text and on the output reparsing. Values
 // are not compared, because signed ports are still printed without `signed`
@@ -20,11 +21,13 @@ module shift_part_select(
     output signed [7:0] negated,
     output [7:0] chosen,
     output [7:0] joined,
-    output [3:0] counted
+    output [3:0] counted,
+    output [7:0] many
 );
     assign sum     = a + (s >>> 1);
     assign negated = -(s >>> 1);
     assign chosen  = n[0] ? (s >>> 1) : (a >> 1);
     assign joined  = {(t >>> 1), u};
     assign counted = (t >>> {n, u}) + u;
+    assign many    = (s >>> n) + (t >>> 1) + u;
 endmodule
