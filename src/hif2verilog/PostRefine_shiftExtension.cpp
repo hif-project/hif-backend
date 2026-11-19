@@ -137,7 +137,13 @@ auto rewriteOne(System *o, semantics::ILanguageSemantics *sem) -> bool
         // result is self-determined; when the context decides the width, the
         // operand is extended to it and the bits that the narrowing dropped
         // are the ones the extension supplies.
-        if (source != target && !isContextDetermined(narrow)) {
+        // A concatenation operand is self-determined: the shift keeps the width
+        // of its own operand, whatever width the cast asked for.
+        const bool inConcat = [&]() {
+            auto *parent = dynamic_cast<Expression *>(narrow->getParent());
+            return parent != nullptr && parent->getOperator() == op_concat;
+        }();
+        if (source != target && !isContextDetermined(narrow) && !inConcat) {
             continue;
         }
 

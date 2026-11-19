@@ -22,7 +22,8 @@ module shift_part_select(
     output [7:0] chosen,
     output [7:0] joined,
     output [3:0] counted,
-    output [7:0] many
+    output [7:0] many,
+    output [15:0] wide_joined
 );
     assign sum     = a + (s >>> 1);
     assign negated = -(s >>> 1);
@@ -30,4 +31,5 @@ module shift_part_select(
     assign joined  = {(t >>> 1), u};
     assign counted = (t >>> {n, u}) + u;
     assign many    = (s >>> n) + (t >>> 1) + u;
+    assign wide_joined = {(a << 2), u};
 endmodule
