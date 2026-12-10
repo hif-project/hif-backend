@@ -380,6 +380,11 @@ if(CLANG_TIDY_EXE)
         "${PROJECT_SOURCE_DIR}/src/*.cc"
         "${PROJECT_SOURCE_DIR}/src/*.c"
     )
+    # Without SystemC the hif2scSupport library is not built, and its headers
+    # cannot be parsed.
+    if(NOT SystemCLanguage_FOUND)
+        list(FILTER ALL_PROJECT_FILES EXCLUDE REGEX "/hif2scSupport/")
+    endif()
     add_custom_target(
         ${PROJECT_NAME}_clang_tidy
         COMMAND ${CLANG_TIDY_EXE}
