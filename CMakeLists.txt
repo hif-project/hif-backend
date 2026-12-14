@@ -87,6 +87,8 @@ add_executable(
 target_include_directories(hif2sc PRIVATE ${CMAKE_SOURCE_DIR}/include ${HIF_INCLUDE_DIR})
 # Link libraries.
 target_link_libraries(hif2sc PRIVATE ${HIF_LIBRARY})
+# C++ standard (hif-core headers require C++17).
+target_compile_features(hif2sc PRIVATE cxx_std_17)
 # Compilation options.
 if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
     # Disable warnings for MSVC-specific "safe" functions like strcpy_s, etc.,
@@ -155,6 +157,8 @@ add_executable(
 target_include_directories(hif2verilog PRIVATE ${CMAKE_SOURCE_DIR}/include ${HIF_INCLUDE_DIR})
 # Link libraries.
 target_link_libraries(hif2verilog PRIVATE ${HIF_LIBRARY})
+# C++ standard (hif-core headers require C++17).
+target_compile_features(hif2verilog PRIVATE cxx_std_17)
 # Compilation options.
 if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
     # Disable warnings for MSVC-specific "safe" functions like strcpy_s, etc.,
@@ -224,6 +228,8 @@ add_executable(
 target_include_directories(hif2vhdl PRIVATE ${CMAKE_SOURCE_DIR}/include ${HIF_INCLUDE_DIR})
 # Link libraries.
 target_link_libraries(hif2vhdl PRIVATE ${HIF_LIBRARY})
+# C++ standard (hif-core headers require C++17).
+target_compile_features(hif2vhdl PRIVATE cxx_std_17)
 # Compilation options.
 if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
     # Disable warnings for MSVC-specific "safe" functions like strcpy_s, etc.,
