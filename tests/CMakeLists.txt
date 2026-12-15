@@ -810,6 +810,18 @@ add_test(
         -P ${CMAKE_CURRENT_SOURCE_DIR}/cone_signal_target_test.cmake
 )
 
+# Regression for hif-backend#108: a shift by a constant was printed as
+# `(x >>> 1)[7:0]`, a part-select of an expression, which is not Verilog.
+add_test(
+    NAME shift_part_select
+    COMMAND ${CMAKE_COMMAND}
+        -DVERILOG2HIF_EXECUTABLE=${VERILOG2HIF_EXECUTABLE}
+        -DHIF2VERILOG_EXECUTABLE=$<TARGET_FILE:hif2verilog>
+        -DFIXTURE=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/shift_part_select.v
+        -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/shift_part_select_work
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/shift_part_select_test.cmake
+)
+
 # hif-backend#81: `signed` survives on declarations and widening replicates the sign bit.
 add_test(
     NAME signed_declarations

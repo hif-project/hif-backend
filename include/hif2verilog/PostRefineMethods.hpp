@@ -55,3 +55,16 @@ void hoistForInitDeclarations(hif::System *o, hif::semantics::ILanguageSemantics
 /// @param o The system object.
 /// @param sem The semantics.
 void lowerProcedurallyDrivenInoutPorts(hif::System *o, hif::semantics::ILanguageSemantics *sem);
+
+/// @brief Removes the widen-shift-narrow wrapper from a shift.
+///
+/// `verilog2hif` types a shift by the width of its count, which is a 32-bit
+/// integer when the count is a constant: `a >>> 1` becomes a cast of `a` to 32
+/// bits, shifted, and cast back down to the shift's own width. Verilog already
+/// extends the shifted operand to the width of its context, so the wrapper is
+/// redundant, and the narrowing is not printable: a part-select applies to a
+/// net or a variable, not to `(x >>> 1)[7:0]` (hif-backend#108).
+///
+/// @param o The system object.
+/// @param sem The semantics.
+void removeShiftExtensions(hif::System *o, hif::semantics::ILanguageSemantics *sem);
