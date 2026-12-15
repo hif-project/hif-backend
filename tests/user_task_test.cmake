@@ -131,7 +131,10 @@ endif()
 # Declared once. printList visits declarations too, and it used to visit
 # procedures directly - harmless while visitProcedure printed nothing, but it
 # declared the task a second time once it did.
-string(REGEX MATCHALL "task doit;" doit_declarations "${verilog_content}")
+# The pattern leaves the `;` out: a match that contains one is a list with an
+# empty second element under cmake versions that count empty elements, and the
+# test then reports two declarations for one.
+string(REGEX MATCHALL "task doit" doit_declarations "${verilog_content}")
 list(LENGTH doit_declarations doit_count)
 if(NOT doit_count EQUAL 1)
     message(FATAL_ERROR
