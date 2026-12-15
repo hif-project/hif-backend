@@ -265,6 +265,7 @@ void perform_post_refinement(System &o, hif2verilogParseLine & /*cLine*/)
     fixSynchronousProcesses(&o, sem);
     hoistForInitDeclarations(&o, sem);
     lowerProcedurallyDrivenInoutPorts(&o, sem);
+    removeShiftExtensions(&o, sem);
 }
 
 void perform_code_generation(System &o, hif2verilogParseLine &cLine)
