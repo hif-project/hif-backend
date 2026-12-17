@@ -9,7 +9,7 @@ complete list of repositories and tools.
 
 ## Requirements
 
-- Linux (only supported/tested platform)
+- Linux (primary platform, tested in CI); macOS also works, see [Building on macOS](#building-on-macos)
 - CMake ≥ 3.20, a C++17 compiler (GCC or Clang)
 - Poco libraries (Foundation, Util, XML), required by hif-core
 - A build of [hif-core](https://github.com/hif-project/hif-core)
@@ -90,6 +90,42 @@ If Doxygen is available:
 ```sh
 cmake --build build --target backend_documentation
 ```
+
+## Building on macOS
+
+Tested on Apple Silicon with AppleClang (Xcode Command Line Tools) and Homebrew. The steps are the same as on Linux, with these differences.
+
+Install the dependencies with Homebrew:
+
+```sh
+# Option 1: required packages only
+brew install cmake poco
+
+# Option 2: everything, including tests, documentation and static analysis
+brew install cmake poco bison flex icarus-verilog doxygen graphviz llvm
+```
+
+Build `hif-core` first, as described in its README (section "Building on macOS"). To run all the tests, also build `hif-frontend` as a sibling, as described in its README (section "Building on macOS").
+
+The `hif-core` headers need C++17, and AppleClang defaults to an older standard (errors such as `no template named 'is_integral_v' in namespace 'std'`). Pass `-DCMAKE_CXX_STANDARD=17`. GCC on Linux already defaults to C++17.
+
+```sh
+cmake -B build -DCMAKE_CXX_STANDARD=17
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
+
+Without SystemC, the configure output shows `SystemC not found: the hif2sc backend will be disabled.`: `hif2verilog` and `hif2vhdl` build normally.
+
+If `hif-core` is not a sibling directory, the library is `libhif.dylib` instead of `libhif.so`:
+
+```sh
+cmake -B build -DCMAKE_CXX_STANDARD=17 -DHIF_INCLUDE_DIR=/path/to/hif-core/include -DHIF_LIBRARY=/path/to/hif-core/build/libhif.dylib
+```
+
+For the clang-tidy targets, put Homebrew's `llvm` at the end of the `PATH` before configuring (`export PATH="$PATH:$(brew --prefix llvm)/bin"`), as in the `hif-core` README.
+
+`libhif.dylib` is a shared library: `hif2verilog` and `hif2vhdl` load it at every run, so rebuilding `hif-core` changes their behaviour without rebuilding this repository.
 
 ## License
 
