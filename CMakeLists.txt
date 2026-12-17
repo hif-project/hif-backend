@@ -15,8 +15,11 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE "Debug" CACHE STRING "Choose the type of build." FORCE)
 endif()
 
-# Set the install prefix.
-set(CMAKE_INSTALL_PREFIX /usr/local)
+# Set the default install prefix, unless the user specified one
+# (e.g., with -DCMAKE_INSTALL_PREFIX=<path>).
+if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+    set(CMAKE_INSTALL_PREFIX "/usr/local" CACHE PATH "Install path prefix." FORCE)
+endif()
 
 # Set modules path.
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${PROJECT_SOURCE_DIR}/cmake)
